@@ -9,6 +9,7 @@
 
 ## 版本列表
 
+- [2.2.0-preview.1](/changelog/v2-2-0-preview-1.md)
 - [2.1.0](/changelog/v2-1-0.md)
 - [2.1.0-preview.3](/changelog/v2-1-0-preview-3.md)
 - [2.1.0-preview.2](/changelog/v2-1-0-preview-2.md)
