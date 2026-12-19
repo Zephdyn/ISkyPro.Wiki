@@ -20,6 +20,11 @@ details and read bot messages on a narrow screen, and save each settings panel i
 
 ## 🐛 Fixes
 
+- Fixed an issue where some ISky v1 settings windows could not find the main plugin, preventing
+  users from enabling, disabling or reloading extensions.
+- Fixed a crash that could occur when an ISky v1 plugin host exited after disconnecting from ISkyPro.
+- Fixed data file lookups for ISky v1 plugins in Chinese installation paths and after a change
+  to the working directory.
 - Refresh on the Logs page reloads the current category or conversation and keeps your filters
   and place in the conversation list.
 - If an update check fails, the previous download button disappears. The bundled changelog remains available.
