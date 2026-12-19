@@ -5,7 +5,7 @@
   "author": "ISkyPro",
   "description": "使用 QQ 群 Markdown 消息和类型化 mention 回复发送者的公开示例。",
   "protocolVersion": 2,
-  "sdkVersion": "2.0.0",
+  "sdkVersion": "2.2.0-preview.1",
   "transport": {
     "type": "stdio-jsonrpc",
     "stdio": {

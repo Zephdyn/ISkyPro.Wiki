@@ -301,6 +301,7 @@ def expected_version_files(version: str) -> dict[Path, str]:
         (ROOT / "sdk" / "node" / "iskypro-sdk-v2" / "package.json", "version"),
         (CATALOG, "version"),
         (ROOT / "samples" / "ISkyPro.SamplePlugin" / "manifest.json", "sdkVersion"),
+        (ROOT / "samples" / "QQBotMarkdownRepeatPlugin" / "manifest.json", "sdkVersion"),
         (ROOT / "samples" / "stdio-python-plugin" / "manifest.json", "sdkVersion"),
         (ROOT / "samples" / "stdio-node-plugin" / "manifest.json", "sdkVersion"),
         (ROOT / "samples" / "stdio-go-plugin" / "manifest.json", "sdkVersion"),
