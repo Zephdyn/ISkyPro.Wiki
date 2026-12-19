@@ -568,7 +568,6 @@ export class StdioJsonRpcPlugin {
 
   drainEvents() {
     while (
-      !this.stopping &&
       this.activeEvents < this.maxConcurrentEvents &&
       this.eventQueue.length > 0
     ) {
@@ -618,17 +617,13 @@ export class StdioJsonRpcPlugin {
     }
     this.stopping = true;
     this.stopRequestId = id;
-    while (this.eventQueue.length > 0) {
-      const job = this.eventQueue.shift();
-      if (job.id !== undefined && job.id !== null) {
-        this.writeError(job.id, -32000, "Plugin is stopping");
-      }
-    }
+    // Finish events admitted before the stop frame. handleEvent refuses new work.
+    this.drainEvents();
     this.completeStopIfReady();
   }
 
   completeStopIfReady() {
-    if (!this.stopping || this.stopCompleted || this.activeEvents !== 0) {
+    if (!this.stopping || this.stopCompleted || this.activeEvents !== 0 || this.eventQueue.length !== 0) {
       return;
     }
     if (this.stopRequestId !== undefined && this.stopRequestId !== null) {

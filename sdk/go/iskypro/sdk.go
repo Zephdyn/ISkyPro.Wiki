@@ -339,6 +339,18 @@ func (t MessageTarget) Recall(ctx context.Context, messageID string) (any, error
 	})
 }
 
+// Older hosts expect the type discriminator ahead of any payload fields.
+// A map would reorder text, filePath and id before type during JSON encoding.
+type wireMessagePart struct {
+	Type        string `json:"type"`
+	Text        string `json:"text,omitempty"`
+	Target      string `json:"target,omitempty"`
+	ID          string `json:"id,omitempty"`
+	QqBotFormat string `json:"qqBotFormat,omitempty"`
+	FilePath    string `json:"filePath,omitempty"`
+	URL         string `json:"url,omitempty"`
+}
+
 func normalizeMessage(parts []MessagePart, messageFormat string) (JsonObject, error) {
 	if messageFormat != "text" && messageFormat != "markdown" {
 		return nil, errors.New("message format must be text or markdown")
@@ -369,7 +381,16 @@ func normalizeMessage(parts []MessagePart, messageFormat string) (JsonObject, er
 	if len(normalized) == 0 {
 		return nil, errors.New("message must contain at least one non-empty part")
 	}
-	message := JsonObject{"parts": normalized}
+	ordered := make([]wireMessagePart, 0, len(normalized))
+	for _, part := range normalized {
+		ordered = append(ordered, wireMessagePart{
+			Type: stringValue(part["type"]), Text: stringValue(part["text"]),
+			Target: stringValue(part["target"]), ID: stringValue(part["id"]),
+			QqBotFormat: stringValue(part["qqBotFormat"]),
+			FilePath: stringValue(part["filePath"]), URL: stringValue(part["url"]),
+		})
+	}
+	message := JsonObject{"parts": ordered}
 	if messageFormat != "text" {
 		message["format"] = messageFormat
 	}
@@ -624,7 +645,9 @@ func (p *StdioJsonRpcPlugin) Run(ctx context.Context, onEvent EventHandler) erro
 	incoming := make(chan JsonObject, 64)
 	readErrors := make(chan error, 1)
 	stopDone := make(chan struct{})
-	go p.readLoop(ctx, incoming, readErrors)
+	readerContext, cancelReader := context.WithCancel(ctx)
+	defer cancelReader()
+	go p.readLoop(readerContext, incoming, readErrors)
 
 	defer p.connection.closeWithError(io.EOF)
 	for {
@@ -795,9 +818,12 @@ func (p *StdioJsonRpcPlugin) scheduleEvent(
 		if err != nil {
 			ack = EventAck{Accepted: false, EventID: stringValue(event["eventId"]), Error: err.Error()}
 		}
-		if ack.EventID == "" {
-			ack.EventID = stringValue(event["eventId"])
+		eventID := stringValue(event["eventId"])
+		if ack.EventID != "" && ack.EventID != eventID {
+			ack.Accepted = false
+			ack.Error = "Plugin returned an ACK with the wrong eventId."
 		}
+		ack.EventID = eventID
 		if id != nil {
 			_ = p.writeSuccess(id, JsonObject{
 				"accepted": ack.Accepted,

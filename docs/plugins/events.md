@@ -4,9 +4,13 @@ Plugin SDK v2 事件同时提供规范字段和完整 `rawPayload`。规范字�
 
 ## 事件类型
 
-各平台的消息类事件统一规范化为 `message.created`（QQBot 与 OneBot 均如此）。
-manifest 的 `eventSubscriptions` 订阅该事件类型即可收到全部消息事件；来源平台与目标
-类型通过事件字段区分。新增事件类型会在 SDK 更新日志中说明。
+QQBot 和 OneBot 的消息均使用 `message.created`。在 `eventSubscriptions` 中订阅该事件。
+`botAccountIds` 和 `conversationIds` 省略或为空时不限制范围。同一条订阅里的条件需同时满足，
+多条订阅命中任意一条即可。命令按规范化文本匹配，可用 `conversationScopes` 限定 `conversation.type`。
+
+观察型和命令型插件默认按账号和会话串行处理。同一会话需要并发时将 `allowSameConversationConcurrency` 设为 true。
+等待队列达到 `queueCapacity` 时，`reject-new` 拒绝新事件，`drop-oldest` 丢弃最早排队的事件，
+`warn-only` 发出警告并允许短暂超出容量。达到两倍容量后拒绝新事件，直到队列有空位。
 
 常见字段：
 

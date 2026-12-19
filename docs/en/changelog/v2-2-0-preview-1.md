@@ -20,6 +20,10 @@ details and read bot messages on a narrow screen, and save each settings panel i
 
 ## 🐛 Fixes
 
+- Repeated starts no longer launch duplicate plugin processes. Disabling a plugin during startup takes effect, and old messages stay out of the replacement instance.
+- A failed queued reply no longer blocks later QQBot or OneBot replies. OneBot also routes commands and replies under the account learned from the connection and reports rejected sends.
+- Canceling a save preserves existing preferences. Clearing messages at logout also covers messages waiting to be stored.
+- Plugin details show queue delays and pending calls. You can retry a V1 stop when the host has not confirmed it.
 - Fixed an issue where some ISky v1 settings windows could not find the main plugin, preventing
   users from enabling, disabling or reloading extensions.
 - Fixed a crash that could occur when an ISky v1 plugin host exited after disconnecting from ISkyPro.
@@ -34,3 +38,5 @@ details and read bot messages on a narrow screen, and save each settings panel i
 - Existing configurations and plugins continue to work. Runtime, log retention and network
   settings now save separately. Switching groups keeps edits on the page. Save each panel
   you changed before leaving.
+
+[SDK changelog](/en/changelog/sdk/v2-2-0-preview-1.md)

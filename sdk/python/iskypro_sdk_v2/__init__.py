@@ -437,7 +437,9 @@ class StdioJsonRpcPlugin:
         self._max_concurrent_events = max_concurrent_events
         self._queue_capacity = queue_capacity
         self._request_timeout_seconds = max(0.1, min(float(request_timeout_seconds), 300.0))
-        self._input = input_stream or sys.stdin.buffer
+        # A blocked daemon reader must not hold the interpreter's stdin buffer
+        # lock at shutdown. read_frame handles short reads from raw pipes.
+        self._input = input_stream if input_stream is not None else getattr(sys.stdin.buffer, "raw", sys.stdin.buffer)
         self._output = output_stream or sys.stdout.buffer
         self._write_gate = threading.Lock()
         self._pending_gate = threading.Lock()
@@ -464,6 +466,7 @@ class StdioJsonRpcPlugin:
         )
         reader.start()
         self._finished.wait()
+        reader.join(timeout=0.1)
         self._fail_pending(RuntimeError("ISkyPro stdio-jsonrpc connection closed"))
         if self._executor is not None:
             self._executor.shutdown(wait=True, cancel_futures=True)
@@ -640,7 +643,12 @@ class StdioJsonRpcPlugin:
                 self._write_success(request_id, {"accepted": True})
             self._finished.set()
 
-        threading.Thread(target=complete_stop, name="iskypro-stop", daemon=True).start()
+        with self._active_condition:
+            idle = self._active_events == 0
+        if idle:
+            complete_stop()
+        else:
+            threading.Thread(target=complete_stop, name="iskypro-stop", daemon=True).start()
 
     def _send_request(self, method: str, parameters: JsonObject) -> Any:
         with self._pending_gate:

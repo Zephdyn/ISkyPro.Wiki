@@ -119,6 +119,7 @@ public static class StdioPluginV2Host
         private readonly object _eventTasksGate = new();
         private readonly List<Task> _eventTasks = new();
         private readonly CancellationTokenSource _stopCts = new();
+        private Task? _stopTask;
 
         private SemaphoreSlim? _eventGate;
         private SemaphoreSlim? _eventSlots;
@@ -155,7 +156,9 @@ public static class StdioPluginV2Host
             {
                 while (!linkedCts.IsCancellationRequested)
                 {
-                    using var document = await StdioJsonRpcFraming.ReadAsync(_input, linkedCts.Token);
+                    // Console pipe reads can outlive their cancellation token on Windows.
+                    using var document = await StdioJsonRpcFraming.ReadAsync(_input, linkedCts.Token)
+                        .AsTask().WaitAsync(linkedCts.Token);
                     if (document is null)
                     {
                         break;
@@ -171,6 +174,11 @@ public static class StdioPluginV2Host
             {
                 FailPending(new EndOfStreamException("ISkyPro stdio-jsonrpc connection closed."));
                 await AwaitEventTasksAsync();
+                if (_stopTask is not null)
+                {
+                    await _stopTask;
+                }
+
                 _eventGate?.Dispose();
                 _eventSlots?.Dispose();
                 _writeGate.Dispose();
@@ -194,7 +202,15 @@ public static class StdioPluginV2Host
                 var parameters = root.TryGetProperty("params", out var paramsElement)
                     ? paramsElement.Clone()
                     : JsonSerializer.SerializeToElement(new Dictionary<string, object?>(), JsonOptions);
-                _ = HandleRequestAsync(requestId, method, parameters);
+                if (method is PluginSdkV2Protocol.StopMethod or PluginSdkV2Protocol.ShutdownMethod)
+                {
+                    // Keep reading replies to any active SDK calls until the last handler finishes.
+                    _stopTask ??= HandleRequestAsync(requestId, method, parameters);
+                }
+                else
+                {
+                    _ = HandleRequestAsync(requestId, method, parameters);
+                }
                 return;
             }
 
@@ -428,7 +444,7 @@ public static class StdioPluginV2Host
                 {
                     ack = await _plugin.OnMessageAsync(message, context, _runCancellationToken);
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (!_runCancellationToken.IsCancellationRequested)
                 {
                     ack = new PluginSdkV2EventAck(pluginEvent.EventId, Accepted: false, Error: ex.Message);
                 }
@@ -481,36 +497,19 @@ public static class StdioPluginV2Host
 
         private async Task HandleStopAsync(JsonElement? requestId)
         {
-            if (Interlocked.Exchange(ref _stopping, 1) != 0)
+            Interlocked.Exchange(ref _stopping, 1);
+            try
             {
-                return;
+                await AwaitEventTasksAsync();
+                if (requestId is { } id)
+                {
+                    await WriteSuccessResponseAsync(id, new { accepted = true }, _runCancellationToken);
+                }
             }
-
-            if (requestId is { } id)
-            {
-                await WriteSuccessResponseAsync(
-                    id,
-                    new { accepted = true },
-                    _runCancellationToken);
-            }
-
-            Task[] activeTasks;
-            lock (_eventTasksGate)
-            {
-                activeTasks = _eventTasks.ToArray();
-            }
-
-            if (activeTasks.Length == 0)
+            finally
             {
                 _stopCts.Cancel();
-                return;
             }
-
-            _ = Task.WhenAll(activeTasks).ContinueWith(
-                _ => _stopCts.Cancel(),
-                CancellationToken.None,
-                TaskContinuationOptions.ExecuteSynchronously,
-                TaskScheduler.Default);
         }
 
         public async ValueTask<JsonElement> InvokeAsync(

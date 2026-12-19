@@ -4,11 +4,16 @@ Plugin SDK v2 events provide both normalized fields and the full `rawPayload`. N
 
 ## Event Types
 
-All message-class events are normalized to a single `message.created` type (for
-both QQBot and OneBot). Subscribe to that type in the manifest's
-`eventSubscriptions` to receive every message event; the source platform and
-target type are distinguished by event fields. New event types will be listed in
-the SDK changelog.
+QQBot and OneBot both emit `message.created`. Set `eventSubscriptions` to this event type.
+Empty or omitted `botAccountIds` and `conversationIds` match all accounts and conversations.
+Within a subscription, both constraints apply. A match on any subscription is sufficient.
+Commands match normalized text. Use `conversationScopes` to limit them by `conversation.type`.
+
+Observer and command handlers run in order within an account and conversation by default.
+Set `allowSameConversationConcurrency` to true to allow parallel callbacks in the same conversation.
+When the waiting queue reaches `queueCapacity`, `reject-new` refuses the incoming event and
+`drop-oldest` removes the oldest waiting event. `warn-only` logs a warning and allows a burst
+up to twice the configured capacity. Further events are refused until space becomes available.
 
 Common fields:
 

@@ -88,7 +88,17 @@ public sealed record MessageTarget(
 public sealed record MessageSendResult(
     bool Accepted,
     string? MessageId,
-    MessageTarget Target);
+    MessageTarget Target)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? Retcode { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Error { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Pending { get; init; }
+}
 
 public sealed record PluginSdkV2RecallRequest(
     MessageTarget Target,
@@ -96,7 +106,17 @@ public sealed record PluginSdkV2RecallRequest(
 
 public sealed record MessageRecallResult(
     bool Accepted,
-    MessageTarget Target);
+    MessageTarget Target)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? Retcode { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Error { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Pending { get; init; }
+}
 
 public sealed record PluginSdkV2ReplyRequest(
     PluginSdkV2MessageReference Reference,
