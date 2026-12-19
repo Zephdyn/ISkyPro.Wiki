@@ -1,6 +1,6 @@
 # 2.2.0-preview.1
 
-Release date: in development (not yet released)
+Release date: 2026-12-19
 
 This preview makes the WebUI easier to use on phones and in small windows. You can view plugin
 details and read bot messages on a narrow screen, and save each settings panel independently.

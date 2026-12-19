@@ -1,6 +1,8 @@
-# 2.2.0-preview.1
+# 2.2.0-preview.1 SDK
 
-In development. Protocol version 2 is unchanged. Existing plugins can keep their current SDK.
+Release date: 2026-12-19
+
+Protocol version 2 is unchanged. Existing plugins can keep their current SDK.
 
 ## Changes
 

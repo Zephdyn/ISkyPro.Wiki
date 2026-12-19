@@ -2,7 +2,7 @@
 
 ISkyPro 是基于 .NET 10 重写的 QQBot 主框架，面向 ISky 插件生态提供兼容与扩展。它由主程序、Web 管理界面、QQBot 网关、ISky v1 插件兼容宿主、`message.dll` 兼容层和 ISkyPro v2+ Plugin SDK 组成。
 
-最新稳定版本为 `2.1.0`。Plugin SDK v2 已提供 C#、Python、Node.js 和 Go 公共源码。
+最新稳定版为 `2.1.0`，也可试用 [`2.2.0-preview.1` 预览版](https://github.com/Zephdyn/ISkyPro.Wiki/releases/tag/v2.2.0-preview.1)。Plugin SDK v2 已提供 C#、Python、Node.js 和 Go 公共源码。
 
 ## 准备
 

@@ -1,6 +1,6 @@
 # Plugin SDK v2 Quick Start
 
-Stable SDK `2.1.0` officially supports C#, Python, Node.js, and Go. Choose a deployment model first:
+Stable SDK `2.1.0` and [preview SDK 2.2.0-preview.1](/en/plugins/downloads) support C#, Python, Node.js, and Go. Choose a deployment model first:
 
 | Mode | Best for | ISkyPro integration |
 | --- | --- | --- |
